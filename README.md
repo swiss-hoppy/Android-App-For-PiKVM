@@ -66,6 +66,8 @@ NAS's screen there.
 The app and the manual were written with the help of the AI assistants Claude and
 Codex. The project does not belong to PiKVM.
 
+What happens to your data: [privacy notice](PRIVACY.md).
+
 ## Licence
 
 Copyright (C) 2026 The Swiss_Hoppy contributors. Free software under the GNU General
