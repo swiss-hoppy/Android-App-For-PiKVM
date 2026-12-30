@@ -16,12 +16,13 @@ makers of PiKVM.
 ## TL;DR
 
 1. **Prepare PiKVM:** its text recognition (OCR) knows English, the NAS's power
-   button and power light are connected to it, and the app has a user name and
-   a password there ([Preparing PiKVM](#preparing-pikvm)).
+   button and power light are connected to it. If PiKVM asks for a login, have
+   its user name and password ready ([Preparing PiKVM](#preparing-pikvm)).
 2. **Install the app:** download `NASStart-<version>.apk` on the phone and open it
    ([Installing and updating the app](#installing-and-updating-the-app)).
 3. **Set it up:** PiKVM's address, **Read from PiKVM**, compare the
-   fingerprint, type PiKVM's login and the LUKS passphrase, **Save securely**
+   fingerprint, type the LUKS passphrase and, if PiKVM asks for a login, its
+   user name and password, **Save securely**
    ([First-time setup](#first-time-setup)).
 4. **Try it at home:** **Test PiKVM connection**, then the first start, step by
    step ([First-time setup](#first-time-setup), steps 7 to 10).
@@ -48,9 +49,9 @@ makers of PiKVM.
 **Start NAS**
 
 1. asks for your fingerprint and decrypts the stored passwords;
-2. checks PiKVM: its certificate is the saved one, it accepts the login, it has
-   the US keyboard layout (`en-us`) and OCR with English, and it controls the
-   NAS's power button;
+2. checks PiKVM: its certificate is the saved one, it accepts the login, if you
+   have entered one, it has the US keyboard layout (`en-us`) and OCR with
+   English, and it controls the NAS's power button;
 3. looks at the NAS's power light and screen. If the screen shows a login, the
    NAS is running, and the app stops. If the light is on, or if there is a
    picture although the light is off, it shows what it sees and asks you;
@@ -136,20 +137,38 @@ use the app you need only the APK that is built from it.
 
 ## Preparing PiKVM
 
-This is done once, in PiKVM's terminal as `root`. Open it on a computer
-(Windows Terminal, or the terminal of a Mac or of Linux) with
-`ssh root@<PiKVM address>`; on a new PiKVM the password is `root`. PiKVM's disk
-is read-only in normal use: `rw` makes it writable, `ro` read-only again.
+This is done once. Only the steps with commands need PiKVM's terminal, as
+`root`. Open it on a computer (Windows Terminal, or the terminal of a Mac or of
+Linux) with `ssh root@<PiKVM address>`; on a new PiKVM the password is `root`.
+PiKVM's disk is read-only in normal use: `rw` makes it writable, `ro` read-only
+again.
 
 ### A login for the app
 
-The app gives PiKVM a user name and a password with every request. **Keep
-PiKVM's login switched on:** without it, whoever reaches PiKVM in your network
-can see the NAS's screen, type on it and press its power button. They could
-also show the app a false prompt and read the passphrase that it types there.
+**Only needed if your PiKVM asks for a login.** A new PiKVM does. To find out,
+open PiKVM's web page in a private browser window.
 
-You can give the app a user of its own (it may have small letters, digits and
-`.`, `_`, `-`, `@`). PiKVM asks for the new password:
+| Your PiKVM | What to do in PiKVM | In the app's Settings |
+|---|---|---|
+| asks for a user name and password | nothing; a user of its own for the app is optional | enter user name and password |
+| asks for no login (it was switched off) | nothing, no user is needed | leave both fields empty |
+| also asks for a one-time code (2FA) | the app cannot log in to it | – |
+
+**Change the default passwords.** A new PiKVM has the user `admin` with the
+password `admin` on its web page, and `root` with `root` in its terminal. Type
+these lines one after the other; PiKVM asks for each new password:
+
+```sh
+rw
+kvmd-htpasswd set admin
+passwd root
+ro
+```
+
+**A user of its own for the app (optional).** All PiKVM users have the same
+rights, so this does not limit the app. But you can change or delete this user
+without touching your own. The name may have small letters, digits and `.`, `_`,
+`-`, `@`. Again one line after the other:
 
 ```sh
 rw
@@ -157,9 +176,15 @@ kvmd-htpasswd add nasstart
 ro
 ```
 
-**If PiKVM's login is switched off,** switch it on again: `rw`, then `nano /etc/kvmd/override.yaml`, take out the lines
-`auth:` and `enabled: false` (and `kvmd:`, if nothing else stands below it),
-save with Ctrl+O and Enter, and leave with Ctrl+X. Then:
+**Without a login,** whoever reaches PiKVM in your network can see the NAS's
+screen, type on it and press its power button. They could also show the app a
+false prompt and read the passphrase that it types there. So a login is safer.
+If you go without, let only devices you trust into PiKVM's network.
+
+**To switch PiKVM's login on again:** `rw`, then
+`nano /etc/kvmd/override.yaml`, take out the lines `auth:` and `enabled: false` (and
+`kvmd:`, if nothing else stands below it), save with Ctrl+O and Enter, and leave
+with Ctrl+X. Then:
 
 ```sh
 systemctl restart kvmd
@@ -168,14 +193,9 @@ ro
 ```
 
 The second line switches the terminal on PiKVM's web page on again, if you want
-it. If PiKVM still has the passwords it came with (`admin` on its web page,
-`root` in its terminal), change both: type `rw`, then `kvmd-htpasswd set admin`
-and `passwd root`, then `ro`, one after the other.
+it.
 
-The app cannot log in to a PiKVM that also asks for a one-time code (2FA). It
-still works with a PiKVM without a login: leave its user name and password
-empty in Settings. Then let only devices you trust into PiKVM's network. From
-outside, always use a VPN: never make PiKVM reachable from the Internet.
+From outside, always use a VPN: never make PiKVM reachable from the Internet.
 PiKVM's own page about the login: <https://docs.pikvm.org/auth/>.
 
 ### The text recognition knows English
@@ -245,7 +265,8 @@ The app opens its settings by itself until something is saved; later they are
 behind **Settings**.
 
 1. **PiKVM HTTPS address**, for example `192.168.1.50`, and further down the
-   **PiKVM user name** ([A login for the app](#a-login-for-the-app)).
+   **PiKVM user name**, only if PiKVM asks for a login ([A login for the
+   app](#a-login-for-the-app)).
 2. Tap **Read from PiKVM**, at home in your own network. It fills in the **TLS
    certificate SHA-256 fingerprint**. Compare it with what PiKVM itself says,
    in its terminal (`ssh root@<PiKVM address>`):
@@ -269,8 +290,9 @@ behind **Settings**.
      on the NAS with the command the app shows, for example
      `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub`.
 5. The passwords: the **LUKS passphrase**, the **NAS login password** if it is
-   another one (empty means: the same as the LUKS passphrase), and the **PiKVM
-   password**. The app refuses a LUKS passphrase with characters that a US
+   another one (empty means: the same as the LUKS passphrase), and, only if
+   PiKVM asks for a login, the **PiKVM password**. The app refuses a LUKS
+   passphrase with characters that a US
    keyboard does not have, such as umlauts, accents or the euro sign: PiKVM
    cannot type them. Then give the disk a second passphrase without them, on
    the NAS, with `sudo cryptsetup luksAddKey /dev/sda3` (the partition that is

@@ -21,16 +21,17 @@ your NAS and to nobody else: no cloud, no account.
 
 ## Jump start
 
-1. **Prepare PiKVM:** text recognition with English, the power button and the power
-   light of the NAS connected, and a login for the app
-   ([Preparing PiKVM](nas-start/README.md#preparing-pikvm)).
+1. **Prepare PiKVM:** text recognition with English, and the power button and the power
+   light of the NAS connected. If PiKVM asks for a login, have its user name and password
+   ready ([Preparing PiKVM](nas-start/README.md#preparing-pikvm)).
 2. **Install the app:** open this page on your phone, tap the download link above and
    then the `.apk` file, and open it. Android asks whether your browser may install
    apps: allow it, and take that back afterwards.
 3. **Set it up:** type the address of PiKVM and tap **Read from PiKVM**. **Compare the
    certificate's fingerprint** with the one that PiKVM itself shows: only this keeps
-   others from getting your passphrase. Then type the login and the passphrase, and tap
-   **Save securely** ([First-time setup](nas-start/README.md#first-time-setup)).
+   others from getting your passphrase. Then type the passphrase and, if PiKVM asks for a
+   login, its user name and password, and tap **Save securely**
+   ([First-time setup](nas-start/README.md#first-time-setup)).
 4. **Try it:** **Test PiKVM connection**, then **Start NAS**.
 
 ## What you need
