@@ -50,6 +50,12 @@ It fits a NAS made with the
 [NAS setup](https://github.com/swiss-hoppy/Debian-ZFS-NAS_OMV-Photostructure), if its
 system disk was encrypted when Debian was installed, but does not need it.
 
+## Why is it not on Google Play?
+
+For a small, free hobby project, the effort and the loss of privacy are out of proportion
+for me: Google Play would publish my legal name.
+[The reasons in detail](NOT-ON-GOOGLE-PLAY.md).
+
 ## Questions and problems
 
 This is a hobby project. Questions and reports are welcome under **Issues**, but

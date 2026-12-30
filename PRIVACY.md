@@ -34,10 +34,9 @@ Nothing goes to the developer or to anyone else.
 ## Links and other services
 
 The links in **About** open in your browser. GitHub and Ko-fi then follow their own
-privacy policies. The same is true for the place you get the app from: GitHub or, if the
-app is offered there, Google Play. Such services may show the developer general numbers,
-such as how often the app was downloaded or that it crashed. The app itself sends no such
-reports.
+privacy policies. You also get the app from GitHub, which shows the developer general
+numbers, such as how often a file was downloaded. The app itself sends no statistics and
+no crash reports.
 
 ## How long the data is kept, and how to delete it
 
