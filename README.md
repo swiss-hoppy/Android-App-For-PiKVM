@@ -58,7 +58,7 @@ system disk was encrypted when Debian was installed, but does not need it.
 ## Why is it not on Google Play?
 
 For a small, free hobby project, the effort and the loss of privacy are out of proportion
-for me: Google Play would publish my legal name.
+for me: Google Play would publish my legal name and eventually my full home address.
 [The reasons in detail](NOT-ON-GOOGLE-PLAY.md).
 
 ## Questions and problems
