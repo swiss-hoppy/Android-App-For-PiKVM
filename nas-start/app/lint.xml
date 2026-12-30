@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    lint.xml: the findings of Android Lint that are intended in this app, each
+    with its reason. Every other warning stops the build (app/build.gradle.kts):
+    a new one is fixed, or it gets its reason here.
+-->
+<lint>
+    <!-- PiKVM's certificate is self-signed. The app accepts exactly one
+         certificate, by its saved fingerprint; the second trust manager only
+         reads it for the settings page. -->
+    <issue id="CustomX509TrustManager">
+        <ignore path="src/main/java/ch/home/nasstart/PiKvmClient.kt" />
+    </issue>
+
+    <!-- The app has one language; its English texts stand in the code. -->
+    <issue id="SetTextI18n">
+        <ignore path="src/main/java/ch/home/nasstart/MainActivity.kt" />
+    </issue>
+
+    <!-- A password field is Android's own input field with one answer changed,
+         so that the password managers leave it alone. The app uses no AppCompat
+         theme that it could miss. -->
+    <issue id="AppCompatCustomView">
+        <ignore path="src/main/java/ch/home/nasstart/MainActivity.kt" />
+    </issue>
+
+    <!-- Android's backup is off (allowBackup). Some phones may copy an app's
+         data to a new phone all the same; the manual says what that means
+         ("Security notes"). To exclude it needs a new file in the app. -->
+    <issue id="DataExtractionRules">
+        <ignore path="src/main/AndroidManifest.xml" />
+    </issue>
+
+    <!-- A newer library, plugin or Android version exists: that depends on the
+         day and the computer, not on a change here. Shown, but no reason to
+         stop. -->
+    <issue id="GradleDependency,OldTargetApi,AndroidGradlePluginVersion" severity="informational" />
+</lint>

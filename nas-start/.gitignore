@@ -1,0 +1,10 @@
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+local.properties
+build/
+.gradle/
+.kotlin/
+.idea/
