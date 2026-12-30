@@ -1,4 +1,4 @@
-# NAS Start for PiKVM: start and unlock a NAS from your phone — Version 2026-12_07
+# NAS Start for PiKVM: start and unlock a NAS from your phone — Version 2026-12_08
 
 A small Android app for a NAS whose disk is encrypted with LUKS and asks for
 its passphrase at every start. One tap switches the NAS on through PiKVM, waits
@@ -8,7 +8,8 @@ once. A second button shuts the NAS down cleanly over SSH.
 The passphrase is stored on the phone, encrypted, and opens only with your
 fingerprint (or another strong biometric of the phone). The app talks directly
 to your PiKVM and your NAS. It needs no cloud service, no account and no script
-on the NAS.
+on the NAS. Only when you ask it to look for a new version does it contact
+GitHub.
 
 NAS Start is a hobby project of its own. It is not made or supported by the
 makers of PiKVM.
@@ -81,7 +82,7 @@ same.
 | **Show what PiKVM reads** | Reads the NAS's screen once, shows the text and says whether it looks like an unlock prompt. It types nothing |
 | **Press power button (short)** | After a question, one short press of the power button, if PiKVM sees the power light on. Linux normally takes it as a request to shut down; OpenMediaVault ignores it until you change that ([Preparing PiKVM](#the-power-button-and-the-power-light)) |
 | **Settings** | The page of the [first-time setup](#first-time-setup) |
-| **About** | The app's version and licence, links to its page on GitHub and to Ko-fi, and the licences of its libraries; also on the settings page |
+| **About** | The app's version and licence, **Look for a new version** ([Installing and updating the app](#installing-and-updating-the-app)), links to its page on GitHub and to Ko-fi, and the licences of its libraries; also on the settings page |
 
 ## Requirements
 
@@ -122,9 +123,10 @@ use the app you need only the APK that is built from it.
 | `app/src/main/java/ch/home/nasstart/PiKvmClient.kt` | Everything the app asks of PiKVM, its login, and the check of its certificate |
 | `app/src/main/java/ch/home/nasstart/NasSsh.kt` | Stop NAS: the host key and the shutdown over SSH |
 | `app/src/main/java/ch/home/nasstart/ShutdownRunner.kt` | Stop NAS from the first look at the power light to the last one, and the short press of the power button |
+| `app/src/main/java/ch/home/nasstart/AppUpdate.kt` | A new version of the app: what GitHub has published, the download, and Android's installer |
 | `app/src/main/java/ch/home/nasstart/AppConfig.kt` | The settings and how they are stored on the phone |
 | `app/src/main/java/ch/home/nasstart/SecureVault.kt` | The encryption of the passwords with the biometric |
-| `app/src/main/AndroidManifest.xml` | What Android has to know about the app: its permission, its start page, no backup |
+| `app/src/main/AndroidManifest.xml` | What Android has to know about the app: its permissions, its start page, no backup |
 | `app/src/main/res/` | The app's icon and colours |
 | `app/src/test/` | Tests of the app against a stand-in PiKVM and a stand-in NAS; they are not part of the app |
 | `app/build.gradle.kts` | The version, the Android versions, the signature and the libraries |
@@ -246,8 +248,20 @@ under **Assets**; [Building the app](#building-the-app) says how it is made.
    in **Settings > Security & privacy** for **Advanced Protection**, on a
    Samsung phone for **Auto Blocker**: switch it off for the installation, and
    on again afterwards.
-3. An update is installed the same way, over the installed app. The settings
-   and the passphrase stay.
+
+**To update,** tap **Look for a new version** in **About**. The app asks GitHub
+for the newest version, only then and never by itself. If there is a newer one,
+**What has changed** opens its description, and **Install** downloads it.
+Android then asks whether to update the app. The settings and the passphrase
+stay.
+
+- The first time, Android wants you to allow NAS Start to install apps. The app
+  opens that setting; allow it, come back and look for the new version once
+  more. You can take the permission back after the update.
+- The phone needs the Internet for it. If your VPN leads only into your home
+  network, switch it off meanwhile.
+- You can also download the new APK and open it, as in the steps above. That is
+  the only way from 2026-12_07, which cannot look for a new version yet.
 
 **The app is registered with Google** under its package name,
 `ch.swiss_hoppy.PiKVM`, and its signing key. So the extra hurdle that Android
@@ -421,6 +435,9 @@ settings.
 | The NAS rejected the username or password for SSH login | Check both in Settings. The NAS has to allow login with a password, and on OpenMediaVault the user has to be in the group `_ssh` |
 | This NAS user is not allowed to use sudo | Put the user into the group `sudo` ([Requirements](#requirements)), or use another one |
 | A registered strong biometric is required | Set up a fingerprint in Android's settings, then try again |
+| GitHub cannot be reached | The phone has no Internet, or a VPN leads only into your home network. The app works without it; only looking for a new version needs it |
+| Version … is there, but its file cannot be checked, or The file that came is not the one that GitHub has named | Nothing was installed. Try again later, or download the APK from the app's page on GitHub |
+| Android did not install the new version | The message ends with Android's reason. The installed app is unchanged |
 | Secure storage is unavailable | A fingerprint or face was added to the phone, or all were removed. In Settings, type all passwords again, and save |
 
 ## Security notes
@@ -458,16 +475,26 @@ settings.
   settings, decline: it may keep it in its cloud. The app tells Android that
   its password fields are none for a password manager, but that is no guarantee
   with every one.
-- **Nothing leaves your network.** There is no cloud service, no statistics and
-  no log. The app's pages and windows do not appear in screenshots or in a
-  shared screen, and the list of recent apps shows no picture of them.
+- **The app talks only to PiKVM and the NAS,** with one exception: when you tap
+  **Look for a new version** or **Install**, it contacts GitHub. GitHub then
+  sees your Internet address, as with every website, and the name "NAS-Start",
+  but nothing about you, your phone, your NAS or your settings. There is no
+  cloud service, no statistics and no log.
+- **A new version is installed only if you agree in Android's own window.** The
+  app downloads it from its page on GitHub over TLS and compares it with the
+  size and the SHA-256 that GitHub names. Android refuses it unless it is signed
+  with the same key as the installed app.
+- **No pictures of the app:** its pages and windows do not appear in
+  screenshots or in a shared screen, and the list of recent apps shows no
+  picture of them.
 - **Android's backup is off** for the app. Some phones may still copy its data
   when you move to a new phone; the passwords cannot be decrypted there, so
   type them again.
 
 | Permission | What for |
 |---|---|
-| `INTERNET` | The connections to PiKVM and to the NAS |
+| `INTERNET` | The connections to PiKVM and to the NAS, and to GitHub when you look for a new version |
+| `REQUEST_INSTALL_PACKAGES` | To hand a new version of the app to Android's installer. It works only after you have allowed it in Android's settings |
 | `USE_BIOMETRIC`, `USE_FINGERPRINT` | The question for your fingerprint; added by the library for it |
 | `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Internal to the app; added by an AndroidX library |
 
@@ -565,7 +592,7 @@ were not tried.
 a WebSocket that answers as the source code of PiKVM's software says, KVMD
 4.246) and a stand-in NAS (an SSH server):
 
-- **The tests of the app** (`app/src/test/`), 123 of them. The long waits run
+- **The tests of the app** (`app/src/test/`), 135 of them. The long waits run
   with a clock that the tests move on:
 
 | Area | What the tests check |
@@ -575,6 +602,7 @@ a WebSocket that answers as the source code of PiKVM's software says, KVMD
 | PiKVM | The login goes with each request and is in no message. The connection test only asks, and names what is missing. The passphrase arrives exactly as it was typed in. A PiKVM with another certificate gets no request at all, also if it sends the right one behind its own |
 | The prompt | Prompts of Debian, Ubuntu, systemd and `cryptsetup` are recognised, also with the usual reading mistakes; answered ones, logins, shells, other questions and logs are not; the extra text has to be in the question |
 | Stop NAS | The password reaches only the NAS with the saved host key, once, and `sudo` on its standard input; the NAS counts as off after three looks; a lost connection, a NAS that takes only keys or asks for a code, and a server that never answers each get their own message |
+| A new version | Only a newer one is offered, and only with a size and a SHA-256; a file that differs in anything is refused; no address without TLS is followed; the question to GitHub says nothing about you or your phone |
 | Stored data | What an older version has saved is read, and is written under the same names; nothing else is stored in the clear (the encryption itself needs a phone) |
 
 - **The app itself on emulators** with Android 9 and 15: the first set-up with a
@@ -585,6 +613,12 @@ a WebSocket that answers as the source code of PiKVM's software says, KVMD
   also with Android 10 and 11. All of this ran before the app got its new name;
   the set-up, both starts and Stop NAS ran once more after it, and the links in
   **About** and the field for the SSH port for the first time.
+- **Look for a new version** on the same emulators, against a stand-in for
+  GitHub: no Internet, no newer version, the permission still missing, a file
+  with one wrong byte, a file signed with another key, **Cancel** in Android's
+  window, and an update. After it the settings were the same, and Start NAS and
+  Stop NAS worked. An update from the real GitHub on a real phone was not tried
+  yet: that takes a version after this one.
 - **The rules for the prompt** against drawn screens, read by Tesseract 5, the
   text recognition that PiKVM uses: 40 situations, each before and after Enter,
   in 17 combinations of size and font. The app would have typed at none of the
@@ -603,6 +637,25 @@ setup](#first-time-setup), steps 7 to 10). What the app cannot do is in
 
 Newest first. A version is named after its month and its number in that month:
 `YYYY-MM_NN`. Versions before 2026-12_07 were not public.
+
+### 2026-12_08 (2026-12-30), version code 13
+
+The app can look for its new versions and install them. Start NAS and Stop NAS
+work as in 2026-12_07.
+
+Changed files: `README.md`, `app/build.gradle.kts`,
+`app/src/main/AndroidManifest.xml` and `MainActivity.kt`; new are
+`AppUpdate.kt`, `AppUpdateTest.kt` and `app/src/main/res/drawable/ic_refresh.xml`.
+
+- **Look for a new version** in **About** asks GitHub, shows what is new and
+  installs it after your yes in Android's window. Before, you had to look on the
+  page on GitHub, download the APK and open it.
+- **For this the app contacts GitHub,** only after your tap, and has the
+  permission to ask for an installation ([Security notes](#security-notes)).
+  Before, it reached nothing but PiKVM and the NAS.
+
+Install this version once more by hand, over the installed app: 2026-12_07
+cannot look for it. The settings and the passphrase stay.
 
 ### 2026-12_07 (2026-12-29), version code 12
 

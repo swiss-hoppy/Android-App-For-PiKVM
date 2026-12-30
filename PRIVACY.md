@@ -21,15 +21,21 @@ What you enter in Settings stays on your phone, in the app's own storage:
 
 ## What the app sends, and to whom
 
-The app connects only to the two devices whose addresses you enter, over encrypted
-connections, and only for what you ask it to do:
+The app connects only to the two devices whose addresses you enter and, when you look for
+a new version, to GitHub. It does so over encrypted connections, and only for what you ask
+it to do:
 
 - **Your PiKVM** gets its login, if it has one, and at a start the passphrase to type. It sends
   back the text on the NAS's screen and the state of the power light. The app does not
   save them.
 - **Your NAS** gets your user name and password, and the command to shut down.
+- **GitHub** is contacted only when you tap **Look for a new version** or **Install**. As
+  with any website, it sees your Internet address, and also the name "NAS-Start". The app
+  sends it nothing about you, your phone, your devices or your settings.
+  [GitHub's own privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+  applies.
 
-Nothing goes to the developer or to anyone else.
+The app sends nothing else to the developer or to anyone else.
 
 ## Links and other services
 

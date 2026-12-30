@@ -6,8 +6,9 @@ the question on the NAS's screen and types the passphrase, once. A second button
 the NAS down.
 
 The passphrase is stored only on your phone, encrypted, and opens only with your
-fingerprint (or another strong biometric of the phone). The app talks to your PiKVM and
-your NAS and to nobody else: no cloud, no account.
+fingerprint (or another strong biometric of the phone). The app talks only to your PiKVM
+and your NAS: no cloud, no account. Only when you tap **Look for a new version** does it
+contact GitHub.
 
 **[Download the app](https://github.com/swiss-hoppy/Android-App-For-PiKVM/releases/latest)**
 (the file `NASStart-....apk` under "Assets")
@@ -33,6 +34,9 @@ your NAS and to nobody else: no cloud, no account.
    login, its user name and password, and tap **Save securely**
    ([First-time setup](nas-start/README.md#first-time-setup)).
 4. **Try it:** **Test PiKVM connection**, then **Start NAS**.
+
+**To update later,** tap **Look for a new version** in **About**. Version 2026-12_07 does
+not have that yet: install the new one over it by hand, as in step 2.
 
 ## What you need
 

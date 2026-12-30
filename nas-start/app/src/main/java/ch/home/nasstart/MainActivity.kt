@@ -13,14 +13,18 @@
 package ch.home.nasstart
 
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.provider.Settings
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.method.LinkMovementMethod
@@ -472,31 +476,111 @@ class MainActivity : FragmentActivity() {
         showWindow(title, message, yes, no = "Cancel") { agreed -> if (agreed) action() }
     }
 
-    /** What the app is, and its links and licence. It opens before setup too and contacts no server; a tap on a link opens the browser. */
+    /**
+     * What the app is, and its links and licence. It opens before setup too and contacts no server by itself: a tap on a
+     * link opens the browser, and only a tap on "Look for a new version" asks GitHub.
+     */
     private fun showAbout() {
-        val page = "https://github.com/swiss-hoppy/Android-App-For-PiKVM"
+        var about: AlertDialog? = null
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(4), dp(24), dp(4))
         }
-        column.addView(body("Version " + BuildConfig.VERSION_NAME))
+        column.addView(body("Version " + BuildConfig.VERSION_NAME).apply { setPadding(0, dp(6), 0, 0) })
+        column.addView(iconLabel("Look for a new version", R.drawable.ic_refresh).apply {
+            typeface = Typeface.DEFAULT
+            textSize = 15f
+            setTextColor(Color.rgb(36, 92, 138)) // like the links
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(48)
+            setOnClickListener {
+                about?.dismiss()
+                lookForNewVersion()
+            }
+        })
         column.addView(body("An independent hobby project. Not made by the makers of PiKVM.").apply { textSize = 15f })
         column.addView(line())
         column.addView(iconLabel("Do you like the app?", R.drawable.ic_coffee))
         column.addView(linkText("", "Buy me a coffee on Ko-fi", "https://ko-fi.com/swiss_hoppy", "").apply { textSize = 15f })
         column.addView(line())
-        column.addView(iconLabel("Manual, source code, new versions", R.drawable.ic_code))
-        column.addView(linkText("", "Open the page on GitHub", page, "").apply { textSize = 15f })
+        column.addView(iconLabel("Manual, source code", R.drawable.ic_code))
+        column.addView(linkText("", "Open the page on GitHub", PAGE, "").apply { textSize = 15f })
         column.addView(line())
         column.addView(
             linkText(
                 "Copyright (C) 2026 The Swiss_Hoppy contributors. Free software under the ", "GNU GPL, version 3 or later",
-                "$page/blob/main/LICENSE", ", without any warranty."
+                "$PAGE/blob/main/LICENSE", ", without any warranty."
             )
         )
-        showWindow(
+        about = showWindow(
             "NAS Start for PiKVM", "", "Open-source licenses", "Close", content = ScrollView(this).apply { addView(column) }
         ) { open -> if (open) showLicenses() }
+    }
+
+    /** "Look for a new version": asks GitHub once and says what it has. */
+    private fun lookForNewVersion() {
+        val releases = ReleasePage()
+        val run = keeper.begin("Looking for a new version on GitHub…") ?: return
+        run.onCancel = { releases.breakOff() }
+        run.work("Could not look for a new version") {
+            val found = runCatching { releases.newest(BuildConfig.VERSION_NAME) }
+            if (run.cancelled.get()) throw InterruptedException("Cancelled.")
+            run.deliver { page ->
+                found.onSuccess { page.showNewVersion(it) }
+                    .onFailure { page.showMessage("Could not look for a new version. ${textOf(it)}") }
+            }
+            "Ready"
+        }
+    }
+
+    /** What GitHub has: [found], or null if this version is the newest. Only "Install" goes on. */
+    private fun showNewVersion(found: NewVersion?) {
+        if (found == null) return showMessage("You have the newest version, ${BuildConfig.VERSION_NAME}.")
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(4), dp(24), dp(4))
+        }
+        column.addView(body("You have ${BuildConfig.VERSION_NAME}. The download is about ${found.megabytes} MB.").apply { textSize = 15f })
+        column.addView(linkText("", "What has changed", "$PAGE/releases/tag/v${found.version}", "").apply { textSize = 15f })
+        column.addView(body("Your settings and passwords stay on the phone.").apply { textSize = 15f })
+        showWindow(
+            "New version ${found.version}", "", "Install", no = "Not now", content = ScrollView(this).apply { addView(column) }
+        ) { yes -> if (yes) install(found) }
+    }
+
+    /** Downloads the new version, then opens Android's question whether to install it. */
+    private fun install(wanted: NewVersion) {
+        val installer = UpdateInstaller(applicationContext)
+        if (!installer.allowed()) return askForPermission()
+        val releases = ReleasePage()
+        val run = keeper.begin("Downloading version ${wanted.version}…") ?: return
+        run.onCancel = { releases.breakOff() }
+        run.work("Could not install the new version") {
+            val question = runCatching {
+                installer.prepare(wanted, releases) { run.status("Downloading version ${wanted.version}: $it %") }
+            }
+            if (run.cancelled.get()) throw InterruptedException("Cancelled. Nothing was installed.")
+            run.deliver { page ->
+                question.onSuccess { page.startActivity(it) }
+                    .onFailure { page.showMessage("Could not install the new version. ${textOf(it)}") }
+            }
+            "Ready"
+        }
+    }
+
+    /** Android lets the app install its new versions only after the user has allowed it, once, in Android's settings. */
+    private fun askForPermission() {
+        showWindow(
+            "Android asks first",
+            "Android has to allow NAS Start to install its new version. Allow it in the setting that opens, come back, and tap \"Look for a new version\" in About once more.\n\nYou can take the permission back after the update.",
+            yes = "Open the setting", no = "Not now"
+        ) { yes ->
+            if (yes) try {
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            } catch (_: ActivityNotFoundException) {
+                showMessage("This phone has no page for it. Search its settings for \"Install unknown apps\", or install the new version from the page on GitHub.")
+            }
+        }
     }
 
     /** Each selection opens a scrollable local copy in the same protected window as other messages. */
@@ -729,6 +813,9 @@ class MainActivity : FragmentActivity() {
     }
 
     private companion object {
+        /** The app's page on GitHub. */
+        const val PAGE = "https://github.com/swiss-hoppy/Android-App-For-PiKVM"
+
         /** What Android keeps of the settings page while it builds the page anew. */
         const val TYPED = "typed"
 
@@ -747,6 +834,14 @@ class MainActivity : FragmentActivity() {
         ) { page, state ->
             page.showState(state)
             page.showQuestion(state.question)
+        }
+
+        init {
+            // Android's installer says how it ended when no run waits for it any more.
+            InstallAnswer.onEnd = { message ->
+                val run = keeper.begin(message, cancelLabel = null)
+                if (run == null) keeper.say(message) else run.end(message) { page -> page.showMessage(message) }
+            }
         }
     }
 }
