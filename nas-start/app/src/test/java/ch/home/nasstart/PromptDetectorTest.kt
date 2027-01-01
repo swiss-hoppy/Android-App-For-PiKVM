@@ -34,7 +34,11 @@ class PromptDetectorTest {
             // systemd: its hint, its other wording, and the kernel, which goes on writing
             "Please enter passphrase for disk cryptroot: (press TAB for no echo) ",
             "Please enter passphrase or recovery key for disk cryptroot: (press TAB for no echo) ",
-            "Please enter passphrase for disk cryptroot: (press TAB for no echo) \n[   12.345678] usb 1-3: new high-speed USB device number 4"
+            "Please enter passphrase for disk cryptroot: (press TAB for no echo) \n[   12.345678] usb 1-3: new high-speed USB device number 4",
+            // A disk whose name has signs of a shell
+            "Please enter passphrase for disk WD_Red #2 (luks-0f1e2d3c): ",
+            "Please enter passphrase for disk /dev/disk/by-uuid/0f1e2d3c (cryptroot): ",
+            "Please unlock disk data@nas: "
         )
         for (screen in prompts) assertTrue(screen, PromptDetector.isLuksPrompt(screen, ""))
     }
@@ -62,6 +66,24 @@ class PromptDetectorTest {
             "Enter passphrase for /dev/sda3: \nsh-5.2# ",
             "Enter passphrase for /dev/sda3:\nsh-5 .2i#",              // as it was read in a trial
             "Enter passphrase for /dev/sda3: \nEntering emergency mode. Exit the shell to continue.\n:/# ",
+            // The shells of other systems (the first lines as their own files set them), also as they can be misread
+            "Enter passphrase for /dev/sda3: \n[root@nas ~]# ",          // Fedora, Arch
+            "Enter passphrase for /dev/sda3: \n[root@nas ~j# ",
+            "Enter passphrase for /dev/sda3: \n[somebody@nas backup]$ ",
+            "Enter passphrase for /dev/sda3: \nnas:~ # ",                // openSUSE
+            "Enter passphrase for /dev/sda3: \nnas:/etc/zfs # ",
+            "Enter passphrase for /dev/sda3: \nsomebody@nas:~> ",
+            "Enter passphrase for /dev/sda3: \nroot@archiso ~ # ",
+            "Enter passphrase for /dev/sda3: \nroot@archiso /mnt # ",
+            "Enter passphrase for /dev/sda3: \n[root@nas my files]# ",
+            "Enter passphrase for /dev/sda3: \n[root@nas ~I# ",
+            "Enter passphrase for /dev/sda3: \nnas:- # ",
+            "Enter passphrase for /dev/sda3: \n[root@nas ~]#_",
+            "Enter passphrase for /dev/sda3: \nnas:~ #_",
+            "Enter passphrase for /dev/sda2: \nYou are now being dropped into an emergency shell.\n[rootfs ~]# ",
+            "Enter passphrase for /dev/sda2: \n[rootfs ~]# ",
+            "[root@nas ~]# cryptsetup open /dev/sdb1 backup\nEnter passphrase for /dev/sdb1: ",
+            "nas:~ # cryptsetup open /dev/sdb1 backup\nEnter passphrase for /dev/sdb1: ",
             // Somebody has begun to type
             "Please enter passphrase for disk cryptroot: ********",
             // A running system, with the words of a prompt somewhere on its screen
@@ -98,6 +120,10 @@ class PromptDetectorTest {
         assertTrue(PromptDetector.traces("$question\nDropping to a shell.\n(initramfs) ").stopped)
         assertTrue(PromptDetector.traces("Enter passphrase for hd0,gpt2 (0123456789abcdef): \nerror: access denied.\ngrub rescue> ").stopped)
         assertTrue(PromptDetector.traces("Enter passphrase for /dev/sda3: \nsh-5.2# ").stopped)
+        assertTrue(PromptDetector.traces("$question\nYou are now being dropped into an emergency shell.").stopped)
+        assertTrue(PromptDetector.traces("Enter passphrase for /dev/sda2: \n[rootfs ~]# ").stopped)
+        assertTrue(PromptDetector.traces("Enter passphrase for /dev/sda3: \ndracut:/# ").stopped)
+        assertFalse("a system that runs", PromptDetector.traces("Enter passphrase for /dev/sda3: \n[root@nas ~]# ").stopped)
         assertTrue(PromptDetector.traces("[    5.123456] Kernel panic - not syncing: VFS: Unable to mount root fs").stopped)
         val again = PromptDetector.traces("$question\nNo key available with this passphrase.\n$question")
         assertEquals(PromptDetector.Traces(asks = true, questions = 2, errors = 1), again)

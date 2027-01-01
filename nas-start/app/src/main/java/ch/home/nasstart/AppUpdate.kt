@@ -200,8 +200,7 @@ class InstallAnswer : BroadcastReceiver() {
             first.complete(question)
             return
         }
-        val message = if (status == PackageInstaller.STATUS_FAILURE_ABORTED) "The new version was not installed. The app is unchanged."
-            else "Android did not install the new version. The app is unchanged. Android says: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $status"}"
+        val message = notInstalled(status, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
         // Before its question the download still waits for this; after it nobody does.
         if (!first.completeExceptionally(IOException(message))) onEnd(message)
     }
@@ -212,6 +211,14 @@ class InstallAnswer : BroadcastReceiver() {
 
         /** Gets the message if nothing came of an installation after Android's question. On the main thread. */
         @Volatile var onEnd: (String) -> Unit = {}
+
+        /**
+         * The message if nothing was installed. Android has one status for the user's Cancel and for a refusal of its own,
+         * for example after a security check: only what it [says] tells them apart ("User rejected permissions").
+         */
+        fun notInstalled(status: Int, says: String?): String =
+            if (status == PackageInstaller.STATUS_FAILURE_ABORTED && (says == null || "User rejected" in says)) "The new version was not installed. The app is unchanged."
+            else "Android did not install the new version. The app is unchanged. Android says: ${says ?: "status $status"}"
 
         /** From now on the answers to the session [id] count. The first one is Android's question, or the reason why there is none. */
         fun expect(id: Int): CompletableFuture<Intent> = CompletableFuture<Intent>().also {

@@ -429,8 +429,16 @@ object PromptDetector {
     // Somebody's session, or a question that is not for a disk: no line of such a screen is the unlock prompt.
     private val login = Regex("[l1i|]og[l1i|]n ?:")
     private const val ROOT_SHELL = "(?:ba)?sh-\\d[\\w. ]{0,8}[$#]"
+
+    // The line where a shell waits for a command: "root@nas:~#" or "somebody@nas:~>", "[root@nas ~]#" (Fedora, Arch),
+    // "nas:~ #" (openSUSE), "root@nas /mnt #". The bracket and "~" can be misread, and the cursor can stand behind it as "_".
+    private const val SHELL = "\\w@[\\w.-]+ ?: ?\\S*? ?[#$%>]|\\w@[\\w.-]+ [^#$]{1,60}?[\\])}ijl1|] ?[#$](?:[ _]|$)" +
+        "|\\w@[\\w.-]+ [~/]\\S{0,60}? ?[#$%](?:[ _]|$)|\\w(?: ?: ?[~/]\\S{0,60}?|:-| ~) ?#(?:[ _]|$)"
+
+    // The shells before the system disk is there, of Arch, "[rootfs ~]#", and of dracut, "dracut:/#".
+    private const val RESCUE_SHELL = "emergency shell|[\\[({]rootfs [^#$]{1,60}?[\\])}ijl1|] ?[#$](?:[ _]|$)|dracut ?:/\\S{0,60}? ?#"
     private val elsewhere = Regex(
-        "${login.pattern}|grub(?: rescue)? ?>|\\w@[\\w.-]+ ?: ?\\S*? ?[#$%]|$ROOT_SHELL|sudo|for (?:system )?maintenance" +
+        "${login.pattern}|grub(?: rescue)? ?>|$SHELL|$ROOT_SHELL|$RESCUE_SHELL|sudo|for (?:system )?maintenance" +
             "|password entry required|ask-password-agent|/\\.ssh/"
     )
 
@@ -447,7 +455,7 @@ object PromptDetector {
     private val startJob = Regex("start job|/start running")
     private val diskJob = Regex("start job[^(]{0,100}(?:crypt|/dev/|dracut)|(?:crypt|dev-|dracut)\\S{0,120}/start running")
     private val stoppedSign =
-        Regex("initramfs\\)|dropping to a shell|(?:emergency|rescue) mode|grub rescue ?>|$ROOT_SHELL|for (?:system )?maintenance")
+        Regex("initramfs\\)|dropping to a shell|(?:emergency|rescue) mode|grub rescue ?>|$ROOT_SHELL|$RESCUE_SHELL|for (?:system )?maintenance")
     private val errorSign = Regex("wrong passphrase|incorrect passphrase|authentication failed|bad password|no key available")
 
     /** The longest text behind the words of a question: the disk's name, systemd's hint, the logo of a boot screen. */

@@ -13,6 +13,7 @@
 
 package ch.home.nasstart
 
+import android.content.pm.PackageInstaller
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -183,5 +184,20 @@ class AppUpdateTest {
             page.breakOff()
         }
         messageOf { page.newest("2026-12_08") }
+    }
+
+    /** The texts are Android's own: PackageInstallerSession and PackageManager.installStatusToString, in Android 9 and 15. */
+    @Test
+    fun `only the user's own Cancel needs no reason`() {
+        val aborted = PackageInstaller.STATUS_FAILURE_ABORTED
+        val unchanged = "The new version was not installed. The app is unchanged."
+        assertEquals(unchanged, InstallAnswer.notInstalled(aborted, "INSTALL_FAILED_ABORTED: User rejected permissions"))
+        assertEquals(unchanged, InstallAnswer.notInstalled(aborted, null))
+        for ((status, reason) in listOf(
+            aborted to "INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed",
+            aborted to "INSTALL_FAILED_ABORTED: Session was abandoned",
+            PackageInstaller.STATUS_FAILURE_CONFLICT to "INSTALL_FAILED_UPDATE_INCOMPATIBLE: signatures do not match"
+        )) assertTrue(reason, InstallAnswer.notInstalled(status, reason).endsWith("The app is unchanged. Android says: $reason"))
+        assertTrue(InstallAnswer.notInstalled(PackageInstaller.STATUS_FAILURE, null).endsWith("Android says: status 1"))
     }
 }

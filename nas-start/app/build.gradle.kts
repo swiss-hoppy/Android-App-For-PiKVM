@@ -47,8 +47,8 @@ android {
         applicationId = "ch.swiss_hoppy.PiKVM"
         minSdk = 28
         targetSdk = 35
-        versionCode = 13
-        versionName = "2026-12_08"
+        versionCode = 14
+        versionName = "2027-01_01"
     }
 
     compileOptions {

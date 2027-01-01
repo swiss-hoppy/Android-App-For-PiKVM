@@ -1,4 +1,4 @@
-# NAS Start for PiKVM: start and unlock a NAS from your phone — Version 2026-12_08
+# NAS Start for PiKVM: start and unlock a NAS from your phone — Version 2027-01_01
 
 A small Android app for a NAS whose disk is encrypted with LUKS and asks for
 its passphrase at every start. One tap switches the NAS on through PiKVM, waits
@@ -304,7 +304,8 @@ behind **Settings**.
      on the NAS with the command the app shows, for example
      `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub`.
 5. The passwords: the **LUKS passphrase**, the **NAS login password** if it is
-   another one (empty means: the same as the LUKS passphrase), and, only if
+   another one (empty means: the same as the LUKS passphrase; if Stop NAS is set
+   up, the app says so when it has saved), and, only if
    PiKVM asks for a login, the **PiKVM password**. The app refuses a LUKS
    passphrase with characters that a US
    keyboard does not have, such as umlauts, accents or the euro sign: PiKVM
@@ -395,8 +396,9 @@ apart:
   answer, such as "set up successfully", an error, a line of systemd or a
   shell, and nothing is typed there yet.
 - **Nothing on the screen belongs to a system that runs, or to another
-  question:** a login, the prompt of a shell, `sudo`, the root password for
-  maintenance, the key of an SSH client.
+  question:** a login, the prompt of a shell (of Debian, Ubuntu, Fedora, Arch or
+  openSUSE), `sudo`, the root password for maintenance, the key of an SSH
+  client.
 - **The extra text is in that question,** if you have set one.
 
 An **extra text** makes it stricter. It has to be a part of the question
@@ -592,7 +594,7 @@ were not tried.
 a WebSocket that answers as the source code of PiKVM's software says, KVMD
 4.246) and a stand-in NAS (an SSH server):
 
-- **The tests of the app** (`app/src/test/`), 135 of them. The long waits run
+- **The tests of the app** (`app/src/test/`), 136 of them. The long waits run
   with a clock that the tests move on:
 
 | Area | What the tests check |
@@ -612,13 +614,15 @@ a WebSocket that answers as the source code of PiKVM's software says, KVMD
   **About** with its documents. A screen lock that was taken away and set again
   also with Android 10 and 11. All of this ran before the app got its new name;
   the set-up, both starts and Stop NAS ran once more after it, and the links in
-  **About** and the field for the SSH port for the first time.
+  **About** and the field for the SSH port for the first time. With 2027-01_01
+  the set-up, a start, Stop NAS, **About**, saving without a NAS password and the
+  update from 2026-12_08 ran again.
 - **Look for a new version** on the same emulators, against a stand-in for
   GitHub: no Internet, no newer version, the permission still missing, a file
   with one wrong byte, a file signed with another key, **Cancel** in Android's
   window, and an update. After it the settings were the same, and Start NAS and
   Stop NAS worked. An update from the real GitHub on a real phone was not tried
-  yet: that takes a version after this one.
+  yet.
 - **The rules for the prompt** against drawn screens, read by Tesseract 5, the
   text recognition that PiKVM uses: 40 situations, each before and after Enter,
   in 17 combinations of size and font. The app would have typed at none of the
@@ -626,7 +630,8 @@ a WebSocket that answers as the source code of PiKVM's software says, KVMD
   other two, with a console font of twice the usual size, it overlooks
   systemd's message that the disk is unlocked. The rules give the same answers
   in ICU, Android's engine for such rules, as in Java's, with which the tests
-  run.
+  run. The shells of Fedora, Arch and openSUSE came later (2027-01_01): they
+  were tried with the tests of the app and in both engines, not as pictures.
 - **Android Lint:** nothing but the intended findings (`app/lint.xml`).
 
 **So try it at home first,** next to the NAS ([First-time
@@ -637,6 +642,31 @@ setup](#first-time-setup), steps 7 to 10). What the app cannot do is in
 
 Newest first. A version is named after its month and its number in that month:
 `YYYY-MM_NN`. Versions before 2026-12_07 were not public.
+
+### 2027-01_01 (2027-01-01), version code 14
+
+Start NAS recognises the shells of more systems and types nothing there, and two
+messages say more.
+
+Changed files: `README.md`, `app/build.gradle.kts`, `StartupRunner.kt`,
+`MainActivity.kt`, `AppUpdate.kt`, `PromptDetectorTest.kt` and
+`AppUpdateTest.kt`.
+
+- **The shells of Fedora, Arch and openSUSE** (`[root@nas ~]#`, `nas:~ #`) are
+  none of the places where the app types, also if an answered question for a
+  passphrase still stands above them. Before, the app knew only those like
+  `root@nas:~#`, and could have typed the passphrase into such a shell. Debian
+  and Ubuntu were not affected.
+- **The emergency shells of Arch and dracut** after the passphrase count as a
+  start that has stopped. Before, the app could take the old question above them
+  for an open one, or report "LUKS prompt cleared."
+- **Save securely** says so if Stop NAS is set up and the NAS password was left
+  empty: Stop NAS then logs in with the LUKS passphrase. Before, it only said that it had saved.
+- **If Android refuses a new version** after a check of its own, the app shows
+  Android's reason. Before, it said the same as after your own **Cancel**.
+
+Install it over the installed app; from 2026-12_08 on, **Look for a new version**
+in **About** does it. The settings and the passphrase stay.
 
 ### 2026-12_08 (2026-12-30), version code 13
 

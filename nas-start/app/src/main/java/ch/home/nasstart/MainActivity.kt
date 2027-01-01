@@ -318,6 +318,8 @@ class MainActivity : FragmentActivity() {
         if (mistake != null) return showMessage(mistake)
         val run = keeper.begin("Saving the settings…") ?: return
         val app = applicationContext
+        val saved = "Settings saved securely on this phone." +
+            if (config.shutdownConfigured && secrets.nasPassword.isEmpty()) "\n\nThe NAS password was left empty, so Stop NAS logs in with the LUKS passphrase." else ""
         SecureVault.encrypt(this, secrets.encode(), onSuccess = { encrypted ->
             // The settings page does not show the last message of a run. If this one fails, it needs a window.
             run.deliver { page -> page.showMessage(keeper.state.message) }
@@ -325,7 +327,7 @@ class MainActivity : FragmentActivity() {
                 AppStore.save(app, config, encrypted)
                 run.deliver { page ->
                     page.showHome()
-                    page.showMessage("Settings saved securely on this phone.")
+                    page.showMessage(saved)
                 }
                 "Ready"
             }
